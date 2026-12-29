@@ -1,16 +1,22 @@
-# Makefile
+CC = gcc
+CFLAGS = -std=c99 -O2 -Wall -Wextra
+LDLIBS = -lm
 
-Programa: main
-	./main
+all: precision interactivo
 
-main: main.c matriz.o normalizar.o
-	gcc -g main.c matriz.o normalizar.o -o main -Wall
+precision: precision.o knn.o
+	$(CC) $^ -o $@ $(LDLIBS)
 
-matriz.o: matriz.c matriz.h
-	gcc -c -g matriz.c -o matriz.o -Wall
+interactivo: interactivo.o knn.o
+	$(CC) $^ -o $@ $(LDLIBS)
 
-normalizar.o: normalizar.c normalizar.h
-	gcc -c -g normalizar.c -o normalizar.o -Wall
+%.o: %.c knn.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+run: precision
+	./precision
 
 clean:
-	rm -f matriz.o normalizar.o main
+	rm -f *.o precision interactivo precision.exe interactivo.exe
+
+.PHONY: all run clean
